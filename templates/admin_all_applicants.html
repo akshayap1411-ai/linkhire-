@@ -1,0 +1,43 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Applicants & Ranking{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>👥 Applicants &amp; Ranking</h2>
+    <p>Every candidate who has applied, across all job postings</p>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th><th>Applied For</th><th>Match Score</th>
+                    <th>Applied On</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in applicants %}
+                <tr>
+                    <td>{{ a.fullname }}</td>
+                    <td>{{ a.job_title }}</td>
+                    <td><span class="match">{{ a.score }}%</span></td>
+                    <td>{{ a.applied_at }}</td>
+                    <td><span class="status-badge status-{{ a.status.replace(' ', '-') }}">{{ a.status }}</span></td>
+                    <td>
+                        <a href="{{ url_for('admin_candidate_profile', user_id=a.user_id) }}" class="btn btn-primary" style="padding:6px 10px; font-size:12px;">Profile</a>
+                        <a href="{{ url_for('admin_applicants', job_id=a.job_id) }}" class="btn btn-warning" style="padding:6px 10px; font-size:12px;">Manage</a>
+                        <a href="{{ url_for('admin_ranking', job_id=a.job_id) }}" class="btn btn-success" style="padding:6px 10px; font-size:12px;">Ranking</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No applicants yet across any job posting.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

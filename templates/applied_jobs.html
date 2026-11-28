@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}Applied Jobs{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📋 Applied Jobs</h2>
+
+    <p>Track all the jobs you have applied for</p>
+
+    {% for job in applications %}
+    <div class="card">
+
+        <h3>{{ job.title }}</h3>
+
+        <p><strong>Company:</strong> {{ job.company }}</p>
+        <p><strong>Location:</strong> {{ job.location }}</p>
+        <p><strong>Applied Date:</strong> {{ job.applied_at }}</p>
+        <p><strong>Status:</strong>
+            <span class="status-badge status-{{ job.app_status.replace(' ', '-') }}">{{ job.app_status }}</span>
+        </p>
+
+        {% if job.scheduled_at %}
+        <div class="card" style="background:#f8faff; margin-top:10px; box-shadow:none; border:1px solid #e0e7ff;">
+            <h4 style="font-size:15px; margin-bottom:8px;">📅 Interview {{ job.interview_status }}</h4>
+            <p><strong>When:</strong> {{ job.scheduled_at }}</p>
+            <p><strong>Mode:</strong> {{ job.interview_mode }}</p>
+            {% if job.interview_location %}<p><strong>Location / Link:</strong> {{ job.interview_location }}</p>{% endif %}
+            {% if job.interview_notes %}<p><strong>Notes:</strong> {{ job.interview_notes }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        <div style="margin-top:10px;">
+            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-primary">
+                View Details
+            </a>
+        </div>
+
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-file-earmark-check"></i>
+        <p>📌 All your job applications will appear here automatically once you apply.</p>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

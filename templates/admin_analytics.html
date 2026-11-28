@@ -1,0 +1,102 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📊 Analytics</h2>
+    <p>Hiring activity across all jobs on LinkHire</p>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-briefcase-fill"></i></div>
+            <div><h2>{{ total_jobs }}</h2><p>Total Jobs Posted</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+            <div><h2>{{ total_applicants }}</h2><p>Total Applications</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="bi bi-calendar-event-fill"></i></div>
+            <div><h2>{{ total_interviews }}</h2><p>Interviews Scheduled</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-graph-up-arrow"></i></div>
+            <div><h2>{{ avg_match_score }}%</h2><p>Avg. Match Score</p></div>
+        </div>
+    </section>
+
+    <div class="job-form-grid">
+
+        <div class="card">
+            <h3>Applications by Status</h3>
+            {% if status_counts %}
+            <canvas id="statusChart" height="220"></canvas>
+            {% else %}
+            <p>No applications yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Top Jobs by Applicants</h3>
+            {% if top_jobs %}
+            <canvas id="topJobsChart" height="220"></canvas>
+            {% else %}
+            <p>No jobs posted yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Interview Outcomes</h3>
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <span class="status-badge status-Scheduled">Scheduled: {{ interview_counts.get('Scheduled', 0) }}</span>
+            <span class="status-badge status-Completed">Completed: {{ interview_counts.get('Completed', 0) }}</span>
+            <span class="status-badge status-Cancelled">Cancelled: {{ interview_counts.get('Cancelled', 0) }}</span>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+{% if status_counts %}
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ status_counts.keys()|list|tojson }},
+        datasets: [{
+            data: {{ status_counts.values()|list|tojson }},
+            backgroundColor: ['#2563eb', '#f59e0b', '#22c55e', '#4338ca', '#ef4444', '#9333ea'],
+        }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+{% endif %}
+
+{% if top_jobs %}
+new Chart(document.getElementById('topJobsChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ top_jobs|map(attribute='title')|list|tojson }},
+        datasets: [{
+            label: 'Applicants',
+            data: {{ top_jobs|map(attribute='applicant_count')|list|tojson }},
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

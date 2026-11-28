@@ -1,0 +1,60 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Applicants - {{ job.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h2>👥 Applicants for {{ job.title }}</h2>
+        <a href="{{ url_for('admin_ranking', job_id=job.id) }}" class="btn btn-success">View AI Ranking</a>
+    </div>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th><th>Email</th><th>Match Score</th>
+                    <th>Applied On</th><th>Status</th><th>Interview</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in applicants %}
+                <tr>
+                    <td>{{ a.fullname }}</td>
+                    <td>{{ a.email }}</td>
+                    <td><span class="match">{{ a.score }}%</span></td>
+                    <td>{{ a.applied_at }}</td>
+                    <td><span class="status-badge status-{{ a.status.replace(' ', '-') }}">{{ a.status }}</span></td>
+                    <td>
+                        {% if a.interview_id %}
+                        <span class="status-badge status-{{ a.interview_status }}">{{ a.interview_status }}</span><br>
+                        <small>{{ a.scheduled_at }} &middot; {{ a.mode }}</small><br>
+                        <a href="{{ url_for('admin_schedule_interview', application_id=a.application_id) }}" style="font-size:12px;">Reschedule</a>
+                        {% else %}
+                        <a href="{{ url_for('admin_schedule_interview', application_id=a.application_id) }}" class="btn btn-warning" style="padding:6px 10px; font-size:12px;">Schedule</a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin_candidate_profile', user_id=a.user_id) }}" class="btn btn-primary" style="padding:6px 10px; font-size:12px;">Profile</a>
+                        <form method="POST" action="{{ url_for('admin_update_application_status', application_id=a.application_id) }}" style="display:inline;">
+                            <input type="hidden" name="job_id" value="{{ job.id }}">
+                            <select name="status" onchange="this.form.submit()" style="padding:6px; border-radius:8px;">
+                                {% for option in ['Applied', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Rejected'] %}
+                                <option value="{{ option }}" {{ 'selected' if a.status == option }}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No applicants for this job yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

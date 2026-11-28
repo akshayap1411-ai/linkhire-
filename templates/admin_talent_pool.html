@@ -1,0 +1,53 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Talent Pool{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>⭐ Talent Pool</h2>
+    <p>Candidates you've shortlisted for future opportunities, independent of any single job posting</p>
+
+    <div class="card">
+        <form method="GET">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by name or skill..." style="width:100%; padding:10px;">
+        </form>
+    </div>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr><th>Candidate</th><th>Email</th><th>Skills</th><th>Resume Score</th><th>Added</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in pool %}
+                <tr>
+                    <td>{{ c.fullname }}</td>
+                    <td>{{ c.email }}</td>
+                    <td>
+                        <div class="skill-pill-list">
+                            {% for skill in c.skills[:5] %}<span class="skill-pill">{{ skill }}</span>{% endfor %}
+                        </div>
+                    </td>
+                    <td>{% if c.resume_score %}<span class="match">{{ c.resume_score }}%</span>{% else %}-{% endif %}</td>
+                    <td>{{ c.added_at }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_candidate_profile', user_id=c.user_id) }}" class="btn btn-primary" style="padding:6px 10px; font-size:12px;">Profile</a>
+                        <form method="POST" action="{{ url_for('admin_talent_pool_remove', user_id=c.user_id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger" style="padding:6px 10px; font-size:12px;">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">
+                    No candidates in your Talent Pool yet. Add one from a candidate's profile page, or via Job Rediscovery.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

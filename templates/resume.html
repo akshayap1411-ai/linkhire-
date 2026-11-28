@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block title %}Resume{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+<h2>📄 Resume</h2>
+
+<!-- UPLOAD SECTION -->
+<div class="card">
+    <h3>Upload Resume</h3>
+
+    <form method="POST" action="{{ url_for('resume_upload') }}" enctype="multipart/form-data">
+        <div class="upload-box">
+            <i class="bi bi-cloud-arrow-up-fill" style="font-size:34px; color:#2563eb;"></i>
+            <p style="margin:10px 0;">Upload a PDF, DOC, DOCX or TXT resume for AI analysis and skill extraction.</p>
+            <input type="file" name="resume_file" accept=".pdf,.doc,.docx,.txt" required>
+        </div>
+        <br>
+        <button type="submit">Upload &amp; Analyze Resume</button>
+    </form>
+</div>
+
+{% if resume %}
+
+<!-- CURRENT RESUME -->
+<div class="card">
+    <h3>Your Resume</h3>
+
+    <p><strong>Status:</strong> Uploaded</p>
+    <p><strong>File Name:</strong> {{ resume.original_name }}</p>
+    <p><strong>Last Updated:</strong> {{ resume.uploaded_at }}</p>
+</div>
+
+<!-- AI RESUME ANALYSIS -->
+<div class="card">
+    <h3>🧠 AI Resume Analysis</h3>
+
+    <div class="score-circle">
+        {{ resume.score }}%
+        <small>Resume Score</small>
+    </div>
+
+    <h4 style="font-size:16px; margin-bottom:10px;">Improvement Suggestions</h4>
+    <ul>
+        {% for tip in suggestions %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- SKILL EXTRACTION -->
+<div class="card">
+    <h3>🔎 Skill Extraction</h3>
+
+    {% if resume.skills_source == 'estimated' %}
+    <p style="color:#b45309; font-size:13px;">
+        ⚠️ Your file isn't plain text, so these skills are estimated from your Profile rather than read directly
+        from the file. Upload a <strong>.txt</strong> resume for skills to be extracted straight from its content.
+    </p>
+    {% else %}
+    <p>Skills automatically identified from your resume text:</p>
+    {% endif %}
+
+    {% if skills %}
+    <div class="skill-pill-list">
+        {% for skill in skills %}
+        <span class="skill-pill">{{ skill }}</span>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No skills detected yet. Try uploading a plain-text (.txt) resume, or add skills in your Profile.</p>
+    {% endif %}
+</div>
+
+<!-- ACTIONS -->
+<div class="card">
+    <h3>Actions</h3>
+
+    <a href="{{ url_for('resume_file', resume_id=resume.id) }}" target="_blank" class="btn btn-primary">View</a>
+    <a href="{{ url_for('resume_download', resume_id=resume.id) }}" class="btn btn-secondary">Download</a>
+    <form method="POST" action="{{ url_for('resume_delete') }}" style="display:inline;">
+        <input type="hidden" name="resume_id" value="{{ resume.id }}">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this resume?');">Delete</button>
+    </form>
+</div>
+
+{% else %}
+
+<div class="card empty-state">
+    <i class="bi bi-file-earmark-x"></i>
+    <p>You haven't uploaded a resume yet. Upload one above to get your AI resume score and extracted skills.</p>
+</div>
+
+{% endif %}
+
+<!-- RESUME TIPS -->
+<div class="card">
+    <h3>💡 Tips</h3>
+
+    <ul>
+        <li>Keep resume 1–2 pages</li>
+        <li>Highlight skills clearly</li>
+        <li>Use keywords for ATS</li>
+    </ul>
+</div>
+
+</div>
+
+{% endblock %}

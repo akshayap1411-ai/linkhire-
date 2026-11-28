@@ -1,0 +1,269 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}{{ 'Edit Job' if job else 'Post New Job' }}{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>{{ '✏️ Edit Job' if job else '➕ Post a New Job' }}</h2>
+    <p>Find the right talent with AI-powered hiring</p>
+
+    <form method="POST" id="jobForm">
+
+        <div class="job-form-grid">
+
+            <!-- ================= LEFT: JOB FORM ================= -->
+            <div>
+
+                <div class="card">
+                    <h3>1. Job Details</h3>
+
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" name="title" id="title" value="{{ job.title if job else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Category</label>
+                        <input type="text" name="job_category" id="job_category" value="{{ job.job_category if job else '' }}" placeholder="e.g. IT / Software Development">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Type</label>
+                        <select name="job_type">
+                            {% set current_type = job.job_type if job else 'Full Time' %}
+                            <option value="Full Time" {{ 'selected' if current_type == 'Full Time' }}>Full Time</option>
+                            <option value="Part Time" {{ 'selected' if current_type == 'Part Time' }}>Part Time</option>
+                            <option value="Internship" {{ 'selected' if current_type == 'Internship' }}>Internship</option>
+                            <option value="Contract" {{ 'selected' if current_type == 'Contract' }}>Contract</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Work Mode</label>
+                        <select name="work_mode">
+                            {% set current_mode = job.work_mode if job else 'On-site' %}
+                            <option value="On-site" {{ 'selected' if current_mode == 'On-site' }}>On-site</option>
+                            <option value="Remote" {{ 'selected' if current_mode == 'Remote' }}>Remote</option>
+                            <option value="Hybrid" {{ 'selected' if current_mode == 'Hybrid' }}>Hybrid</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Openings</label>
+                        <input type="number" name="openings" min="1" value="{{ job.openings if job else 1 }}">
+                    </div>
+
+                </div>
+
+                <div class="card">
+                    <h3>2. Skills &amp; Description</h3>
+
+                    <div class="form-group">
+                        <label>Skills Required</label>
+                        <input type="text" name="skills_required" id="skills_required" value="{{ job.skills_required if job else '' }}" placeholder="Comma-separated, e.g. Python, Flask, SQL">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Description *</label>
+                        <textarea name="description" id="description" required>{{ job.description if job else '' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>3. Company Information</h3>
+
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="company" id="company" value="{{ job.company if job else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Description</label>
+                        <textarea name="company_description" placeholder="A short blurb about the company">{{ job.company_description if job else '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Website</label>
+                        <input type="text" name="company_website" value="{{ job.company_website if job else '' }}" placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Recruiter Name</label>
+                        <input type="text" name="recruiter_name" value="{{ job.recruiter_name if job else session.get('user', '') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Recruiter Email</label>
+                        <input type="email" name="recruiter_email" value="{{ job.recruiter_email if job else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Recruiter Phone</label>
+                        <input type="text" name="recruiter_phone" value="{{ job.recruiter_phone if job else '' }}">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>4. Location &amp; Compensation</h3>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" id="location" value="{{ job.location if job else '' }}" placeholder="e.g. Chennai, Tamil Nadu" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Salary</label>
+                        <input type="text" name="salary" value="{{ job.salary if job else '' }}" placeholder="e.g. 6-10 LPA">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status">
+                            {% set current_status = job.status if job else 'Open' %}
+                            <option value="Open" {{ 'selected' if current_status == 'Open' }}>Open</option>
+                            <option value="Closed" {{ 'selected' if current_status == 'Closed' }}>Closed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <button type="submit">{{ 'Save Changes' if job else 'Post Job' }}</button>
+                    <button type="submit" formaction="{{ url_for('admin_job_preview') }}" formtarget="_blank" class="btn btn-secondary">
+                        👁 Preview Job
+                    </button>
+                    <a href="{{ url_for('admin_jobs') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+
+            </div>
+
+            <!-- ================= RIGHT: AI TOOLS ================= -->
+            <div>
+
+                <div class="card ai-panel">
+                    <h3>🤖 AI Hiring Copilot</h3>
+                    <p style="font-size:13px; color:#6b7280;">Describe the role in plain language and let AI draft the details.</p>
+                    <textarea id="copilotBrief" rows="3" placeholder='e.g. "Python developer with 0-2 years experience in Chennai"'></textarea>
+                    <button type="button" id="generateDescBtn" class="btn btn-primary" style="width:100%;">✨ Generate with AI</button>
+                    <small id="generateDescStatus" style="color:#6b7280;"></small>
+                </div>
+
+                <div class="card ai-panel">
+                    <h3>✨ AI Skill Extraction</h3>
+                    <p style="font-size:13px; color:#6b7280;">Paste a job description to extract relevant skills automatically.</p>
+                    <textarea id="extractText" rows="3" placeholder="Paste job description here..."></textarea>
+                    <button type="button" id="extractSkillsBtn" class="btn btn-primary" style="width:100%;">Extract Skills</button>
+                    <div id="extractedSkills" class="skill-pill-list"></div>
+                </div>
+
+                <div class="card ai-panel">
+                    <h3>🎯 Matching Criteria <small style="font-weight:400;">(for AI ranking)</small></h3>
+                    <p style="font-size:13px; color:#6b7280;">Set the weightage for each factor used in Job Match Score &amp; Candidate Ranking.</p>
+
+                    {% set weights = {
+                        'weight_skills': (job.weight_skills if job else 55),
+                        'weight_education': (job.weight_education if job else 20),
+                        'weight_experience': (job.weight_experience if job else 15),
+                        'weight_certifications': (job.weight_certifications if job else 10),
+                    } %}
+
+                    {% for key, label in [('weight_skills','Skills'), ('weight_education','Education'), ('weight_experience','Experience'), ('weight_certifications','Certifications')] %}
+                    <div class="weight-slider">
+                        <div class="weight-slider-label">
+                            <span>{{ label }}</span>
+                            <span id="{{ key }}_val">{{ weights[key] }}%</span>
+                        </div>
+                        <input type="range" name="{{ key }}" min="0" max="100" value="{{ weights[key] }}"
+                               oninput="document.getElementById('{{ key }}_val').textContent = this.value + '%'">
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="card">
+                    <h3>🚀 Next Steps</h3>
+                    <ul class="checklist">
+                        <li><i class="bi bi-check-circle-fill"></i> Fill in the job details and skills</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Set your matching criteria weights</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Preview, then publish the job</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('generateDescBtn').addEventListener('click', function () {
+    var status = document.getElementById('generateDescStatus');
+    var btn = this;
+    var form = new FormData();
+    form.append('title', document.getElementById('title').value);
+    form.append('company', document.getElementById('company').value);
+    form.append('location', document.getElementById('location').value);
+    form.append('skills_required', document.getElementById('skills_required').value);
+    form.append('brief', document.getElementById('copilotBrief').value);
+
+    btn.disabled = true;
+    status.textContent = 'Generating...';
+
+    fetch('{{ url_for("admin_generate_description") }}', { method: 'POST', body: form })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            document.getElementById('description').value = data.description;
+            if (!document.getElementById('title').value) {
+                document.getElementById('title').value = data.title;
+            }
+            if (!document.getElementById('skills_required').value && data.skills.length) {
+                document.getElementById('skills_required').value = data.skills.join(', ');
+            }
+            status.textContent = 'Draft generated - feel free to edit it.';
+        })
+        .catch(function () {
+            status.textContent = 'Could not generate a description. Please write one manually.';
+        })
+        .finally(function () {
+            btn.disabled = false;
+        });
+});
+
+document.getElementById('extractSkillsBtn').addEventListener('click', function () {
+    var container = document.getElementById('extractedSkills');
+    var form = new FormData();
+    form.append('text', document.getElementById('extractText').value);
+
+    fetch('{{ url_for("admin_extract_skills") }}', { method: 'POST', body: form })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            container.innerHTML = '';
+            if (!data.skills.length) {
+                container.innerHTML = '<p style="font-size:13px; color:#6b7280;">No known skills detected.</p>';
+                return;
+            }
+            data.skills.forEach(function (skill) {
+                var pill = document.createElement('span');
+                pill.className = 'skill-pill';
+                pill.style.cursor = 'pointer';
+                pill.title = 'Click to add to Skills Required';
+                pill.textContent = skill;
+                pill.addEventListener('click', function () {
+                    var field = document.getElementById('skills_required');
+                    var current = field.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                    if (current.indexOf(skill) === -1) {
+                        current.push(skill);
+                        field.value = current.join(', ');
+                    }
+                });
+                container.appendChild(pill);
+            });
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Portal</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            margin-left: 10px;
+            background: #4a90e2;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #357ab8;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 90px 20px 60px;
+            background: linear-gradient(135deg, #eaf2ff, #ffffff);
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #666;
+            max-width: 650px;
+            margin: auto;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            margin-top: 25px;
+        }
+
+        /* FEATURES */
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 50px auto;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: white;
+            width: 250px;
+            margin: 15px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+        }
+
+        .card h3 {
+            color: #4a90e2;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="logo">JobPortal</div>
+
+        <div>
+            <a href="{{ url_for('choose_role') }}" class="btn">Login</a>
+            <a href="{{ url_for('register') }}" class="btn">Register</a>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <div class="hero">
+        <h1>Find Your Dream Job Faster</h1>
+
+        <p>
+            Search jobs, build your profile, upload your resume, and get smart recommendations
+            tailored to your skills and interests.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="btn">Get Started</a>
+            <a href="{{ url_for('choose_role') }}" class="btn">Login</a>
+        </div>
+    </div>
+
+    <!-- FEATURES SECTION -->
+    <div class="features">
+
+        <div class="card">
+            <h3>Smart Profile</h3>
+            <p>Create a professional profile in minutes.</p>
+        </div>
+
+        <div class="card">
+            <h3>Job Search</h3>
+            <p>Search jobs based on skills, location, and interest.</p>
+        </div>
+
+        <div class="card">
+            <h3>Resume Upload</h3>
+            <p>Upload and manage your resume easily.</p>
+        </div>
+
+        <div class="card">
+            <h3>Recommendations</h3>
+            <p>Get personalized job suggestions (coming soon).</p>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        © 2026 Job Portal | Built with Flask
+    </div>
+
+</body>
+</html>

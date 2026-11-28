@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>⚙️ Settings</h2>
+
+    <p>Manage your account and preferences</p>
+
+    <!-- ================= PROFILE SETTINGS ================= -->
+    <div class="card">
+
+        <h3>👤 Profile Settings</h3>
+
+        <p>Update your personal information</p>
+
+        <a href="{{ url_for('profile') }}" class="btn btn-primary">
+            Edit Profile
+        </a>
+
+    </div>
+
+    <!-- ================= ACCOUNT SETTINGS ================= -->
+    <div class="card">
+
+        <h3>🔐 Change Password</h3>
+
+        <form method="POST" action="{{ url_for('settings_password') }}">
+
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" name="current_password" required>
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" name="new_password" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" name="confirm_new_password" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-warning">
+                Change Password
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ================= NOTIFICATION SETTINGS ================= -->
+    <div class="card">
+
+        <h3>🔔 Notifications</h3>
+
+        <p>Manage email and job alerts</p>
+
+        <form method="POST" action="{{ url_for('settings_notifications') }}">
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+
+                <label>
+                    <input type="checkbox" name="email_notifications" {{ 'checked' if notif.email_notifications }}>
+                    Email Notifications
+                </label>
+
+                <label>
+                    <input type="checkbox" name="job_alerts" {{ 'checked' if notif.job_alerts }}>
+                    Job Alerts
+                </label>
+
+                <label>
+                    <input type="checkbox" name="weekly_summary" {{ 'checked' if notif.weekly_summary }}>
+                    Weekly Summary
+                </label>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top:15px;">
+                Save Notification Preferences
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ================= PREFERENCES ================= -->
+    <div class="card">
+
+        <h3>🎯 Preferences</h3>
+
+        <p>Customize your job recommendations</p>
+
+        <form method="POST" action="{{ url_for('settings_preferences') }}">
+
+            <label>Preferred Job Role</label>
+            <input type="text" name="preferred_role" value="{{ profile.preferred_role or '' }}" placeholder="Full Time / Internship">
+
+            <label style="margin-top:10px;">Preferred Location</label>
+            <input type="text" name="preferred_location" value="{{ profile.preferred_location or '' }}" placeholder="Hyderabad / Remote">
+
+            <label style="margin-top:10px;">Expected Salary Range</label>
+            <input type="text" name="salary" value="{{ profile.salary or '' }}" placeholder="5 LPA - 12 LPA">
+
+            <button type="submit" class="btn btn-success" style="margin-top:10px;">
+                Save Preferences
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ================= DANGER ZONE ================= -->
+    <div class="card" style="border:2px solid red;">
+
+        <h3 style="color:red;">⚠️ Danger Zone</h3>
+
+        <p>Permanent actions</p>
+
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">
+            Logout
+        </a>
+
+        <form method="POST" action="{{ url_for('settings_delete_account') }}"
+              onsubmit="return confirm('This will permanently delete your account and all your data. Continue?');"
+              style="margin-top:15px;">
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" required placeholder="Enter your password to confirm">
+            </div>
+
+            <button type="submit" class="btn btn-danger">
+                Delete Account
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

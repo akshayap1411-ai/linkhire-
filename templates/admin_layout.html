@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Admin | LinkHire{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='extra.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon" style="background:#111827;">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <div>
+                <h2>LinkHire</h2>
+                <small>Recruiter / Admin Panel</small>
+            </div>
+        </div>
+
+        <ul>
+            <li class="{{ 'active' if request.endpoint == 'admin_dashboard' }}"><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li class="{{ 'active' if request.endpoint == 'admin_job_new' }}"><a href="{{ url_for('admin_job_new') }}"><i class="bi bi-plus-circle-fill"></i> Post Job</a></li>
+            <li class="{{ 'active' if request.endpoint in ['admin_jobs', 'admin_job_edit'] }}"><a href="{{ url_for('admin_jobs') }}"><i class="bi bi-briefcase-fill"></i> Manage Jobs</a></li>
+            <li class="{{ 'active' if request.endpoint in ['admin_all_applicants', 'admin_applicants', 'admin_ranking'] }}"><a href="{{ url_for('admin_all_applicants') }}"><i class="bi bi-people-fill"></i> Applicants &amp; Ranking</a></li>
+            <li class="{{ 'active' if request.endpoint in ['admin_interviews', 'admin_schedule_interview'] }}"><a href="{{ url_for('admin_interviews') }}"><i class="bi bi-calendar-event-fill"></i> Interviews</a></li>
+            <li class="{{ 'active' if request.endpoint == 'admin_talent_pool' }}"><a href="{{ url_for('admin_talent_pool') }}"><i class="bi bi-star-fill"></i> Talent Pool</a></li>
+            <li class="{{ 'active' if request.endpoint == 'admin_rediscovery' }}"><a href="{{ url_for('admin_rediscovery') }}"><i class="bi bi-search-heart"></i> Job Rediscovery</a></li>
+            <li class="{{ 'active' if request.endpoint == 'admin_analytics' }}"><a href="{{ url_for('admin_analytics') }}"><i class="bi bi-graph-up"></i> Analytics</a></li>
+            <li class="{{ 'active' if request.endpoint in ['admin_users', 'admin_candidate_profile'] }}"><a href="{{ url_for('admin_users') }}"><i class="bi bi-person-gear"></i> Manage Users</a></li>
+        </ul>
+
+        <div class="logout">
+            <a href="{{ url_for('logout') }}">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="content">
+
+        <div class="topbar">
+
+            <div class="search-box">
+                <i class="bi bi-shield-check"></i>
+                <span style="color:#777;">Recruiter Control Panel</span>
+            </div>
+
+            <div class="top-right">
+                <div class="profile-icon">
+                    <div class="avatar">{{ session['user'][0]|upper if session.get('user') else "A" }}</div>
+                    <span class="username">{{ session.get('user', 'Admin') }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+            <p>© 2026 LinkHire | Recruiter Panel</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

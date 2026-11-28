@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}AI Mock Interview{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>🎤 AI Mock Interview</h2>
+    <p>Have a live back-and-forth conversation with an AI interviewer - it asks, you answer, it responds, just like the real thing</p>
+
+    <div class="card" style="border-left:4px solid #2563eb;">
+        <p style="margin:0; font-size:14px;">
+            🔊 the AI reads every question out loud &middot; 🎤 answer by speaking, or type (recommended for technical/code answers) &middot; ⏱ 90 seconds per question &middot; 💡 the AI reacts to what you actually said
+        </p>
+    </div>
+
+    <div class="card">
+
+        <h3>Start a New Interview</h3>
+
+        <form method="POST" action="{{ url_for('mock_interview') }}">
+
+            <div class="role-select-grid">
+                {% for role in roles %}
+                <label>
+                    <input type="radio" name="role" value="{{ role }}" {{ 'checked' if loop.first }} required>
+                    <span>{{ role }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit">Start Interview</button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Past Interviews</h3>
+
+        {% for s in sessions %}
+        <div class="activity-item">
+            <i class="bi bi-mic-fill primary"></i>
+            <div style="flex:1;">
+                <h6>{{ s.job_role }}</h6>
+                <small>{{ s.created_at }} &middot; {{ s.status }}{% if s.status == 'Completed' %} &middot; Score: {{ s.score }}%{% endif %}</small>
+            </div>
+            {% if s.status == 'Completed' %}
+            <a href="{{ url_for('mock_interview_result', session_id=s.id) }}" class="btn btn-primary">View Feedback</a>
+            {% else %}
+            <a href="{{ url_for('mock_interview_session', session_id=s.id) }}" class="btn btn-warning">Continue</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-mic"></i>
+            <p>You haven't taken a mock interview yet. Pick a role above to get started.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

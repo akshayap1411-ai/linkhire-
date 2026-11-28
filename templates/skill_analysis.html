@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block title %}Skill Analysis{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📊 Skill Analysis</h2>
+
+    <p>Track your technical skills and improvement progress</p>
+
+    <!-- ================= OVERALL SCORE ================= -->
+    <div class="card">
+
+        <h3>Overall Profile Strength</h3>
+
+        <h1 style="color: #4CAF50;">{{ strength }}%</h1>
+
+        <p>
+            {% if strength >= 80 %}
+            Your profile is strong. Add more projects and certifications to improve further.
+            {% elif strength >= 50 %}
+            Your profile is on track. Fill in the remaining details in your Profile to strengthen it.
+            {% else %}
+            Your profile needs attention - complete your Profile to unlock better job matches.
+            {% endif %}
+        </p>
+
+    </div>
+
+    {% for skill in skill_scores %}
+    <div class="card">
+
+        <h3>{{ skill.name }}</h3>
+
+        <p>Proficiency Level:
+            {% if skill.level >= 85 %}Advanced{% elif skill.level >= 70 %}Intermediate{% else %}Beginner{% endif %}
+        </p>
+
+        <div style="background:#eee; height:10px; border-radius:5px;">
+            <div class="skill-level-fill" data-level="{{ skill.level }}" style="height:10px; background:#2563eb; border-radius:5px;"></div>
+        </div>
+
+        <p>{{ skill.level }}%</p>
+
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-bar-chart"></i>
+        <p>No skills found yet. Add skills in your <a href="{{ url_for('profile') }}">Profile</a> or upload a <a href="{{ url_for('resume') }}">Resume</a>.</p>
+    </div>
+    {% endfor %}
+
+    <!-- ================= AI INSIGHT ================= -->
+    <div class="card">
+
+        <h3>🤖 AI Insight</h3>
+
+        {% if top_skills %}
+        <p>
+            You are most suitable for roles related to:
+            <b>{{ top_skills|join(', ') }}</b>
+        </p>
+        {% else %}
+        <p>Add skills to your profile to see personalized role suggestions here.</p>
+        {% endif %}
+
+        {% if has_resume and resume_suggestions %}
+        <p><strong>Recommended improvement:</strong> {{ resume_suggestions[0] }}</p>
+        {% else %}
+        <p><strong>Recommended improvement:</strong> Upload your resume for AI-based improvement tips.</p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.skill-level-fill').forEach(function (el) {
+    el.style.width = el.dataset.level + '%';
+});
+</script>
+{% endblock %}

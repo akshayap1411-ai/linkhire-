@@ -1,0 +1,51 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Interviews{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📅 Interview Schedule</h2>
+    <p>All interviews scheduled across every job posting</p>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th><th>Job</th><th>Date &amp; Time</th>
+                    <th>Mode</th><th>Location</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in interviews %}
+                <tr>
+                    <td>{{ i.fullname }}</td>
+                    <td>{{ i.job_title }}</td>
+                    <td>{{ i.scheduled_at }}</td>
+                    <td>{{ i.mode }}</td>
+                    <td>{{ i.location or '-' }}</td>
+                    <td><span class="status-badge status-{{ i.status }}">{{ i.status }}</span></td>
+                    <td>
+                        {% if i.status == 'Scheduled' %}
+                        <form method="POST" action="{{ url_for('admin_update_interview', interview_id=i.id) }}" style="display:inline;">
+                            <input type="hidden" name="status" value="Completed">
+                            <button type="submit" class="btn btn-success" style="padding:6px 10px; font-size:12px;">Mark Completed</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_update_interview', interview_id=i.id) }}" style="display:inline;">
+                            <input type="hidden" name="status" value="Cancelled">
+                            <button type="submit" class="btn btn-danger" style="padding:6px 10px; font-size:12px;">Cancel</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No interviews scheduled yet. Schedule one from a job's Applicants page.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

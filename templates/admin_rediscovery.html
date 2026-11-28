@@ -1,0 +1,67 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Job Rediscovery{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>🔎 Job Rediscovery</h2>
+    <p>Surface strong-matching candidates for a job who haven't applied to it yet</p>
+
+    <div class="card">
+        <form method="GET">
+            <div class="form-group">
+                <label>Select a Job</label>
+                <select name="job_id" onchange="this.form.submit()">
+                    <option value="">-- Choose a job --</option>
+                    {% for j in jobs %}
+                    <option value="{{ j.id }}" {{ 'selected' if selected_job and selected_job.id == j.id }}>{{ j.title }} - {{ j.company }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    {% if selected_job %}
+    <div class="card">
+        <h3>Top Matches for {{ selected_job.title }}</h3>
+        <p style="color:#6b7280; font-size:13px;">Registered candidates who haven't applied to this job, ranked by Job Match Score.</p>
+
+        <table class="data-table">
+            <thead>
+                <tr><th>Candidate</th><th>Email</th><th>Skills</th><th>Match Score</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr>
+                    <td>{{ c.fullname }}</td>
+                    <td>{{ c.email }}</td>
+                    <td>
+                        <div class="skill-pill-list">
+                            {% for skill in c.skills[:5] %}<span class="skill-pill">{{ skill }}</span>{% endfor %}
+                        </div>
+                    </td>
+                    <td><span class="match">{{ c.score }}%</span></td>
+                    <td>
+                        <a href="{{ url_for('admin_candidate_profile', user_id=c.user_id) }}" class="btn btn-primary" style="padding:6px 10px; font-size:12px;">Profile</a>
+                        {% if not c.in_talent_pool %}
+                        <form method="POST" action="{{ url_for('admin_talent_pool_add', user_id=c.user_id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-warning" style="padding:6px 10px; font-size:12px;">Add to Talent Pool</button>
+                        </form>
+                        {% else %}
+                        <span class="status-badge status-Shortlisted">In Talent Pool</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No unmatched candidates found for this job right now.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

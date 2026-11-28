@@ -1,0 +1,234 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="hero">
+
+    <div class="hero-text">
+
+        <span class="badge bg-primary">Welcome Back</span>
+
+        <h1>Hello, {{ session['user'] }} 👋</h1>
+
+        <p>
+            Discover jobs that match your skills,
+            build your profile and track every application
+            from one dashboard.
+        </p>
+
+        <a href="{{ url_for('search_jobs') }}" class="btn btn-primary">
+            Explore Jobs
+        </a>
+
+    </div>
+
+    <div class="hero-image">
+        <i class="bi bi-briefcase-fill"></i>
+    </div>
+
+</section>
+
+<!-- ================= STATISTICS ================= -->
+
+<section class="stats">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-briefcase-fill"></i>
+        </div>
+        <div>
+            <h2>{{ recommended_count }}</h2>
+            <p>Recommended Jobs</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div>
+            <h2>{{ applied_count }}</h2>
+            <p>Applied Jobs</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <i class="bi bi-heart-fill"></i>
+        </div>
+        <div>
+            <h2>{{ saved_count }}</h2>
+            <p>Saved Jobs</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-person-check-fill"></i>
+        </div>
+        <div>
+            <h2>{{ profile_completion }}%</h2>
+            <p>Profile Completion</p>
+        </div>
+    </div>
+
+</section>
+
+<!-- ================= RECOMMENDED JOBS ================= -->
+
+<section class="jobs-section">
+
+    <div class="section-header">
+        <h2>Recommended Jobs</h2>
+        <a href="{{ url_for('recommended') }}" class="view-all">
+            View All
+        </a>
+    </div>
+
+    <div class="jobs-grid">
+
+        {% for item in scored_jobs %}
+        <div class="job-card">
+            <span class="match">{{ item.score }}% Match</span>
+            <h4>{{ item.job.title }}</h4>
+            <p class="company">{{ item.job.company }}</p>
+
+            <div class="job-details">
+                <span>
+                    <i class="bi bi-geo-alt-fill"></i>
+                    {{ item.job.location }}
+                </span>
+
+                <span>
+                    <i class="bi bi-cash-stack"></i>
+                    {{ item.job.salary }}
+                </span>
+            </div>
+
+            <a href="{{ url_for('job_detail', job_id=item.job.id) }}" class="btn btn-primary" style="display:block; text-align:center; text-decoration:none;">
+                View Details
+            </a>
+        </div>
+        {% else %}
+        <p>No open jobs available right now. Check back soon.</p>
+        {% endfor %}
+
+    </div>
+
+</section>
+<!-- ================= RECENT ACTIVITY ================= -->
+
+<section class="recent-section">
+
+    <div class="section-header">
+        <h2>Recent Activity</h2>
+    </div>
+
+    <div class="activity-card">
+
+        {% for item in activity %}
+        <div class="activity-item">
+            {% if item.type == 'applied' %}
+            <i class="bi bi-check-circle-fill success"></i>
+            <div>
+                <h6>Application Submitted</h6>
+                <small>{{ item.title }} - {{ item.company }}</small>
+            </div>
+            {% else %}
+            <i class="bi bi-heart-fill danger"></i>
+            <div>
+                <h6>Job Saved</h6>
+                <small>{{ item.title }} - {{ item.company }}</small>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No recent activity yet - explore jobs to get started.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- ================= SKILL PROGRESS ================= -->
+
+<section class="skill-section">
+
+    <div class="section-header">
+        <h2>Skill Progress</h2>
+    </div>
+
+    <div class="skill-card">
+
+        {% for skill in skill_preview %}
+        <div class="skill">
+            <div class="skill-info">
+                <span>{{ skill.name }}</span>
+                <span>{{ skill.level }}%</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar bg-primary skill-level-fill" data-level="{{ skill.level }}"></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Add skills to your Profile or upload a resume to see your skill breakdown here.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- ================= QUICK ACTIONS ================= -->
+
+<section class="quick-actions">
+
+    <h2>Quick Actions</h2>
+
+    <div class="action-grid">
+
+        <a href="{{ url_for('resume') }}" class="action-card">
+            <i class="bi bi-file-earmark-text-fill"></i>
+            <h5>Upload Resume</h5>
+            <p>Keep your resume updated.</p>
+        </a>
+
+        <a href="{{ url_for('search_jobs') }}" class="action-card">
+            <i class="bi bi-search"></i>
+            <h5>Search Jobs</h5>
+            <p>Browse thousands of openings.</p>
+        </a>
+
+        <a href="{{ url_for('recommended') }}" class="action-card">
+            <i class="bi bi-stars"></i>
+            <h5>AI Recommendations</h5>
+            <p>Find jobs matching your skills.</p>
+        </a>
+
+        <a href="{{ url_for('profile') }}" class="action-card">
+            <i class="bi bi-person-circle"></i>
+            <h5>Edit Profile</h5>
+            <p>Complete your profile.</p>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.skill-level-fill').forEach(function (el) {
+    el.style.width = el.dataset.level + '%';
+});
+</script>
+{% endblock %}

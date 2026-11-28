@@ -1,0 +1,46 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Schedule Interview{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📅 {{ 'Reschedule' if interview else 'Schedule' }} Interview</h2>
+    <p><strong>{{ application.fullname }}</strong> &middot; {{ application.job_title }}</p>
+
+    <form method="POST" class="card">
+
+        <div class="form-group">
+            <label>Date &amp; Time</label>
+            <input type="datetime-local" name="scheduled_at" value="{{ interview.scheduled_at if interview else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Mode</label>
+            <select name="mode">
+                {% set current_mode = interview.mode if interview else 'Online' %}
+                <option value="Online" {{ 'selected' if current_mode == 'Online' }}>Online</option>
+                <option value="In-Person" {{ 'selected' if current_mode == 'In-Person' }}>In-Person</option>
+                <option value="Phone" {{ 'selected' if current_mode == 'Phone' }}>Phone</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Location / Link</label>
+            <input type="text" name="location" value="{{ interview.location if interview else '' }}" placeholder="Meeting link, address or phone number">
+        </div>
+
+        <div class="form-group">
+            <label>Notes for Candidate</label>
+            <textarea name="notes" placeholder="e.g. Please bring your laptop, round details, etc.">{{ interview.notes if interview else '' }}</textarea>
+        </div>
+
+        <button type="submit">{{ 'Save Changes' if interview else 'Schedule Interview' }}</button>
+        <a href="{{ url_for('admin_applicants', job_id=application.job_id) }}" class="btn btn-secondary">Cancel</a>
+
+    </form>
+
+</div>
+
+{% endblock %}

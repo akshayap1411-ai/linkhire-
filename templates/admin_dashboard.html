@@ -1,0 +1,97 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="badge bg-primary">Recruiter Panel</span>
+        <h1>Welcome, {{ session['user'] }} 👋</h1>
+        <p>Post jobs, review applicants and get AI-based candidate rankings from one place.</p>
+        <a href="{{ url_for('admin_job_new') }}" class="btn btn-primary">Post a New Job</a>
+    </div>
+    <div class="hero-image">
+        <i class="bi bi-briefcase-fill"></i>
+    </div>
+</section>
+
+<section class="stats">
+
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-briefcase-fill"></i></div>
+        <div><h2>{{ total_jobs }}</h2><p>Total Jobs Posted</p></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+        <div><h2>{{ open_jobs }}</h2><p>Open Positions</p></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="bi bi-people-fill"></i></div>
+        <div><h2>{{ total_applicants }}</h2><p>Total Applicants</p></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-person-fill"></i></div>
+        <div><h2>{{ total_users }}</h2><p>Registered Job Seekers</p></div>
+    </div>
+
+</section>
+
+<section class="jobs-section">
+    <div class="section-header">
+        <h2>Recently Posted Jobs</h2>
+        <a href="{{ url_for('admin_jobs') }}" class="view-all">View All</a>
+    </div>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr><th>Title</th><th>Company</th><th>Location</th><th>Status</th><th>Posted</th></tr>
+            </thead>
+            <tbody>
+                {% for job in recent_jobs %}
+                <tr>
+                    <td>{{ job.title }}</td>
+                    <td>{{ job.company }}</td>
+                    <td>{{ job.location }}</td>
+                    <td><span class="status-badge status-{{ job.status }}">{{ job.status }}</span></td>
+                    <td>{{ job.posted_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No jobs posted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="recent-section">
+    <div class="section-header">
+        <h2>Recent Applicants</h2>
+    </div>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr><th>Candidate</th><th>Applied For</th><th>Status</th><th>Applied On</th></tr>
+            </thead>
+            <tbody>
+                {% for a in recent_applicants %}
+                <tr>
+                    <td>{{ a.fullname }}</td>
+                    <td>{{ a.title }}</td>
+                    <td><span class="status-badge status-{{ a.status.replace(' ', '-') }}">{{ a.status }}</span></td>
+                    <td>{{ a.applied_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No applicants yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}{{ candidate.fullname }}{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h2>👤 {{ candidate.fullname }}</h2>
+        {% if in_talent_pool %}
+        <form method="POST" action="{{ url_for('admin_talent_pool_remove', user_id=candidate.id) }}">
+            <button type="submit" class="btn btn-danger">⭐ Remove from Talent Pool</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('admin_talent_pool_add', user_id=candidate.id) }}">
+            <button type="submit" class="btn btn-warning">⭐ Add to Talent Pool</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Contact</h3>
+        <p><strong>Email:</strong> {{ candidate.email }}</p>
+        <p><strong>Phone:</strong> {{ profile.phone if profile else '-' }}</p>
+        <p><strong>Location:</strong> {{ profile.city if profile else '-' }}, {{ profile.state if profile else '' }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Education</h3>
+        <p><strong>College:</strong> {{ profile.college if profile else '-' }}</p>
+        <p><strong>Degree:</strong> {{ profile.degree if profile else '-' }} {{ profile.specialization if profile else '' }}</p>
+        <p><strong>Graduation Year:</strong> {{ profile.graduation_year if profile else '-' }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Skills</h3>
+        {% if skills %}
+        <div class="skill-pill-list">
+            {% for skill in skills %}
+            <span class="skill-pill">{{ skill }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No skills on record for this candidate.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Resume</h3>
+        {% if resume %}
+        <p><strong>File:</strong> {{ resume.original_name }}</p>
+        <p><strong>AI Resume Score:</strong> {{ resume.score }}%</p>
+        <a href="{{ url_for('resume_file', resume_id=resume.id) }}" target="_blank" class="btn btn-primary">View Resume</a>
+        {% else %}
+        <p>This candidate has not uploaded a resume yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

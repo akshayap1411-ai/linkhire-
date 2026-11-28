@@ -1,0 +1,40 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Candidate Ranking - {{ job.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>🏆 AI Candidate Ranking: {{ job.title }}</h2>
+    <p>Candidates ranked by how closely their skills match this job's requirements.</p>
+
+    <div class="card">
+        <table class="data-table">
+            <thead>
+                <tr><th>Rank</th><th>Candidate</th><th>Email</th><th>Match Score</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for c in ranked %}
+                <tr>
+                    <td>
+                        <span class="rank-badge {{ 'rank-1' if loop.index == 1 }}{{ 'rank-2' if loop.index == 2 }}{{ 'rank-3' if loop.index == 3 }}">
+                            {{ loop.index }}
+                        </span>
+                    </td>
+                    <td>{{ c.fullname }}</td>
+                    <td>{{ c.email }}</td>
+                    <td><span class="match">{{ c.score }}%</span></td>
+                    <td><span class="status-badge status-{{ c.status.replace(' ', '-') }}">{{ c.status }}</span></td>
+                    <td><a href="{{ url_for('admin_candidate_profile', user_id=c.user_id) }}" class="btn btn-primary" style="padding:6px 10px; font-size:12px;">View Profile</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No applicants to rank yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

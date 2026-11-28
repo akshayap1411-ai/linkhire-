@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}Interview Feedback{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>📋 Interview Feedback: {{ session_row.job_role }}</h2>
+
+    <div class="card">
+        <div class="score-circle">
+            {{ result.score }}%
+            <small>Overall Score</small>
+        </div>
+        <p style="text-align:center;">{{ result.overall }}</p>
+    </div>
+
+    {% for item in result.details %}
+    <div class="card">
+        <strong>Q{{ loop.index }}. {{ item.question }}</strong>
+        <p style="margin-top:10px; color:#555;">
+            <strong>Your Answer:</strong> {{ item.answer or '(not answered)' }}
+        </p>
+        <p>
+            <span class="status-badge status-{{ item.band.replace(' ', '-') }}">{{ item.band }}</span>
+        </p>
+        <p><strong>Tip:</strong> {{ item.tip }}</p>
+    </div>
+    {% endfor %}
+
+    <a href="{{ url_for('mock_interview') }}" class="btn btn-primary">Practice Again</a>
+
+</div>
+
+{% endblock %}

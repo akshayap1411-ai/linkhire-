@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}Government Exams{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>🏛️ Government Exam Recommendations</h2>
+    <p>Exams you may be eligible for, based on your age and qualification in Profile</p>
+
+    <div class="card" style="border-left:4px solid #f59e0b;">
+        <p style="margin:0; font-size:13px; color:#6b7280;">
+            ⚠️ Age limits and category relaxations can change with each year's official notification and vary
+            by category (SC/ST/OBC/PwBD etc). Treat the details below as a starting guide, and always confirm
+            exact eligibility on the official website before applying.
+        </p>
+    </div>
+
+    {% for row in results %}
+    <div class="card">
+
+        {% if row.eligibility.eligible %}
+        <span class="eligible-badge">✅ Eligible</span>
+        {% else %}
+        <span class="ineligible-badge">Check Requirements</span>
+        {% endif %}
+
+        <h3>{{ row.exam.name }}</h3>
+        <p class="company">{{ row.exam.full_name }}</p>
+
+        <p><strong>Conducted By:</strong> {{ row.exam.conducting_body }}</p>
+        <p><strong>Age Limit:</strong> {{ row.exam.min_age }} - {{ row.exam.max_age }} years</p>
+        <p><strong>Qualification Required:</strong> {{ row.exam.qualification }}</p>
+        <p>{{ row.exam.description }}</p>
+
+        {% if not row.eligibility.eligible %}
+        <ul>
+            {% for reason in row.eligibility.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <a href="{{ row.exam.official_link }}" target="_blank" rel="noopener" class="btn btn-primary">
+            Official Website
+        </a>
+
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-bank"></i>
+        <p>No exam data available right now.</p>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

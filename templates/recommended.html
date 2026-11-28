@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block title %}Recommended Jobs{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>🤖 Recommended Jobs</h2>
+    <p>AI-based job suggestions based on your profile and skills</p>
+
+    {% if not has_skills %}
+    <div class="card" style="border-left:4px solid #f59e0b;">
+        <p>Add your skills in <a href="{{ url_for('profile') }}">Profile</a> or upload a <a href="{{ url_for('resume') }}">Resume</a> to get more accurate match scores.</p>
+    </div>
+    {% endif %}
+
+    {% for item in scored_jobs %}
+    <div class="card">
+
+        <span class="match">{{ item.score }}% Match</span>
+        <h3>{{ item.job.title }}</h3>
+
+        <p><strong>Company:</strong> {{ item.job.company }}</p>
+        <p><strong>Location:</strong> {{ item.job.location }}</p>
+        <p><strong>Salary:</strong> {{ item.job.salary }}</p>
+        <p><strong>Skills Required:</strong> {{ item.job.skills_required }}</p>
+
+        <a href="{{ url_for('job_detail', job_id=item.job.id) }}" class="btn btn-primary">
+            View Details
+        </a>
+
+        {% if item.applied %}
+        <button class="btn btn-secondary" disabled>Already Applied</button>
+        {% else %}
+        <form method="POST" action="{{ url_for('apply_job', job_id=item.job.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-success">Apply Now</button>
+        </form>
+        {% endif %}
+
+        {% if item.saved %}
+        <form method="POST" action="{{ url_for('unsave_job', job_id=item.job.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-danger">Unsave</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('save_job', job_id=item.job.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-warning">Save</button>
+        </form>
+        {% endif %}
+
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-briefcase"></i>
+        <p>No open jobs available right now. Check back soon.</p>
+    </div>
+    {% endfor %}
+
+    <div class="section-header" style="margin-top:30px;">
+        <h2>🌐 Live Job Feed</h2>
+        <span class="live-badge">Live</span>
+    </div>
+    <p>Real, current openings pulled from external job boards right now</p>
+
+    {% if not live_feed_configured %}
+    <div class="card empty-state">
+        <i class="bi bi-cloud-slash"></i>
+        <p>Live job feed isn't configured yet. Add an Adzuna API key to <code>.env</code> to enable real-time external listings.</p>
+    </div>
+    {% elif live_jobs %}
+    {% for job in live_jobs %}
+    <div class="card live-job-card">
+        <span class="live-badge">Live</span>
+        <h3>{{ job.title }}</h3>
+        <p><strong>Company:</strong> {{ job.company }}</p>
+        <p><strong>Location:</strong> {{ job.location }}</p>
+        {% if job.salary_min %}<p><strong>Salary:</strong> ₹{{ '{:,.0f}'.format(job.salary_min) }}{% if job.salary_max and job.salary_max != job.salary_min %} - ₹{{ '{:,.0f}'.format(job.salary_max) }}{% endif %}</p>{% endif %}
+        <p>{{ job.description }}...</p>
+        <a href="{{ job.url }}" target="_blank" rel="noopener" class="btn btn-primary">Apply on Source Site ↗</a>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-search"></i>
+        <p>No live listings matched right now. Try adding skills to your Profile for better matches.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

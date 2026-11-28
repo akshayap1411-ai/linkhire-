@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block title %}Saved Jobs{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h2>❤️ Saved Jobs</h2>
+
+    <p>All jobs you have saved for later review</p>
+
+    {% for item in scored_jobs %}
+    <div class="card">
+
+        <span class="match">{{ item.score }}% Match</span>
+        <h3>{{ item.job.title }}</h3>
+
+        <p><strong>Company:</strong> {{ item.job.company }}</p>
+        <p><strong>Location:</strong> {{ item.job.location }}</p>
+        <p><strong>Salary:</strong> {{ item.job.salary }}</p>
+        <p><strong>Job Type:</strong> {{ item.job.job_type }}</p>
+
+        <div style="margin-top:10px;">
+
+            <a href="{{ url_for('job_detail', job_id=item.job.id) }}" class="btn btn-primary">
+                View Details
+            </a>
+
+            {% if item.applied %}
+            <button class="btn btn-secondary" disabled>Applied</button>
+            {% else %}
+            <form method="POST" action="{{ url_for('apply_job', job_id=item.job.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-success">Apply</button>
+            </form>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('unsave_job', job_id=item.job.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Remove</button>
+            </form>
+
+        </div>
+
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-heart"></i>
+        <p>💡 Tip: Saved jobs will appear here when you click "Save" on job listings.</p>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

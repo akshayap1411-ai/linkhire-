@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+
+{% block title %}Mock Interview - {{ session_row.job_role }}{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h2>🎤 Mock Interview: {{ session_row.job_role }}</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="voiceToggleBtn" style="display:none; padding:6px 12px; font-size:13px;">🔊 Voice: On</button>
+            <span class="interview-timer" id="timerDisplay" hidden>90s</span>
+        </div>
+    </div>
+
+    <div class="card" id="introCard">
+        <h3>Get Ready</h3>
+        <p>
+            The AI interviewer will <strong>ask each question out loud</strong> as well as show it on screen.
+            Answer by speaking into the mic, or by typing - typing is often easier for technical terms, code
+            or exact keywords. You'll have 90 seconds per question.
+        </p>
+        <button type="button" id="startBtn">▶ Start Interview</button>
+    </div>
+
+    <div id="chatArea" hidden>
+        <div class="chat-window" id="chatWindow"></div>
+
+        <div class="chat-input-bar">
+            <button type="button" class="btn btn-secondary" id="micBtn" style="display:none;">🎤</button>
+            <textarea id="chatInput" placeholder="Type your answer here (great for technical terms/code) or use the mic..." disabled></textarea>
+            <button type="button" id="sendBtn" disabled>Send ➤</button>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('mock_interview_session', session_id=session_row.id) }}" id="finalForm"></form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var questions = {{ questions|tojson }};
+    var keywordsPerQuestion = {{ keywords|tojson }};
+    var hints = {{ hints|tojson }};
+    var jobRole = {{ session_row.job_role|tojson }};
+
+    var answers = [];
+    var currentIndex = -1;
+    var timePerQuestion = 90;
+    var timerInterval = null;
+    var voiceEnabled = true;
+
+    var introCard = document.getElementById('introCard');
+    var chatArea = document.getElementById('chatArea');
+    var chatWindow = document.getElementById('chatWindow');
+    var chatInput = document.getElementById('chatInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var micBtn = document.getElementById('micBtn');
+    var timerDisplay = document.getElementById('timerDisplay');
+    var voiceToggleBtn = document.getElementById('voiceToggleBtn');
+    var finalForm = document.getElementById('finalForm');
+
+    var canSpeak = 'speechSynthesis' in window;
+
+    var ACK_NONE = ["No worries, let's move on.", "That's alright, we can revisit that kind of thing another time.", "Okay, skipping ahead then."];
+    var ACK_LOW = ["Thanks for that. Could you expand a bit more next time?", "Okay, noted - try adding a specific example in future answers.", "Got it. A little more detail would make that stronger."];
+    var ACK_MID = ["Good, thanks for sharing that.", "That's a solid answer, thank you.", "Nice, that gives me a good sense of it."];
+    var ACK_HIGH = ["That's a great, detailed answer - thank you!", "Excellent, very thorough response.", "Impressive detail, thanks for walking me through that."];
+    var INTRO_TEXT = "Hi! I'm your AI interviewer today. We'll go through " + questions.length + " questions for the " + jobRole + " role. Take your time with each answer.";
+
+    function speak(text) {
+        if (!canSpeak || !voiceEnabled) return;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    function scrollToBottom() {
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function addMessage(role, html, spokenText) {
+        var msg = document.createElement('div');
+        msg.className = 'chat-msg ' + role;
+        msg.innerHTML =
+            '<div class="chat-avatar">' + (role === 'ai' ? '🤖' : '🧑') + '</div>' +
+            '<div class="chat-bubble">' + html + '</div>';
+        chatWindow.appendChild(msg);
+        scrollToBottom();
+        if (role === 'ai' && spokenText) speak(spokenText);
+        return msg;
+    }
+
+    function showTyping() {
+        var msg = document.createElement('div');
+        msg.className = 'chat-msg ai typing';
+        msg.innerHTML =
+            '<div class="chat-avatar">🤖</div>' +
+            '<div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+        chatWindow.appendChild(msg);
+        scrollToBottom();
+        return msg;
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function askQuestion(index) {
+        currentIndex = index;
+        var delay = 500 + Math.random() * 500;
+        var typingMsg = showTyping();
+        setTimeout(function () {
+            typingMsg.remove();
+            var qText = questions[index];
+            addMessage('ai', 'Question ' + (index + 1) + ' of ' + questions.length + ': ' + escapeHtml(qText), qText);
+            chatInput.disabled = false;
+            sendBtn.disabled = false;
+            chatInput.focus();
+            startTimer();
+        }, delay);
+    }
+
+    function startTimer() {
+        var remaining = timePerQuestion;
+        timerDisplay.hidden = false;
+        timerDisplay.textContent = remaining + 's';
+        timerDisplay.classList.remove('timer-low');
+        clearInterval(timerInterval);
+        timerInterval = setInterval(function () {
+            remaining -= 1;
+            timerDisplay.textContent = Math.max(remaining, 0) + 's';
+            if (remaining <= 10) timerDisplay.classList.add('timer-low');
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                submitAnswer(true);
+            }
+        }, 1000);
+    }
+
+    function buildAiReply(answerText, keywords, hint) {
+        var words = answerText.trim() ? answerText.trim().split(/\s+/).length : 0;
+        var matched = keywords.filter(function (k) {
+            return answerText.toLowerCase().indexOf(k.toLowerCase()) !== -1;
+        });
+        var pool, isHigh = false;
+        if (words === 0) pool = ACK_NONE;
+        else if (words < 15) pool = ACK_LOW;
+        else if (words < 40) pool = ACK_MID;
+        else { pool = ACK_HIGH; isHigh = true; }
+
+        var reply = pool[currentIndex % pool.length];
+        if (matched.length) {
+            reply += ' I like that you mentioned ' + matched.join(', ') + '.';
+        } else if (!isHigh && hint) {
+            reply += ' 💡 ' + hint;
+        }
+        return reply;
+    }
+
+    function submitAnswer(auto) {
+        if (currentIndex === -1 || chatInput.disabled) return;
+        clearInterval(timerInterval);
+        var text = chatInput.value.trim();
+        answers[currentIndex] = text;
+        chatInput.disabled = true;
+        sendBtn.disabled = true;
+        timerDisplay.hidden = true;
+
+        addMessage('user', text ? escapeHtml(text) : '<em>(no answer given' + (auto ? " - time's up" : '') + ')</em>');
+        chatInput.value = '';
+
+        var reply = buildAiReply(text, keywordsPerQuestion[currentIndex], hints[currentIndex]);
+        var typingMsg = showTyping();
+        setTimeout(function () {
+            typingMsg.remove();
+            addMessage('ai', reply, reply);
+
+            if (currentIndex + 1 < questions.length) {
+                setTimeout(function () { askQuestion(currentIndex + 1); }, 900);
+            } else {
+                setTimeout(function () {
+                    var finalTyping = showTyping();
+                    setTimeout(function () {
+                        finalTyping.remove();
+                        var closing = "That's the last question - thanks for your time! Let me put together your feedback...";
+                        addMessage('ai', closing, closing);
+                        setTimeout(finishInterview, 1800);
+                    }, 700);
+                }, 700);
+            }
+        }, 700 + Math.random() * 500);
+    }
+
+    function finishInterview() {
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        finalForm.innerHTML = '';
+        answers.forEach(function (a) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'answer';
+            input.value = a || '';
+            finalForm.appendChild(input);
+        });
+        finalForm.submit();
+    }
+
+    sendBtn.addEventListener('click', function () { submitAnswer(false); });
+    chatInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            submitAnswer(false);
+        }
+    });
+
+    if (canSpeak) {
+        voiceToggleBtn.style.display = 'inline-block';
+        voiceToggleBtn.addEventListener('click', function () {
+            voiceEnabled = !voiceEnabled;
+            voiceToggleBtn.textContent = voiceEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
+            if (!voiceEnabled) window.speechSynthesis.cancel();
+        });
+    }
+
+    var SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognitionApi) {
+        micBtn.style.display = 'inline-block';
+        var recognition = new SpeechRecognitionApi();
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+        var listening = false;
+
+        recognition.addEventListener('result', function (event) {
+            var transcript = '';
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            chatInput.value = (chatInput.value + ' ' + transcript).trim();
+        });
+
+        recognition.addEventListener('end', function () {
+            listening = false;
+            micBtn.classList.remove('recording');
+            micBtn.textContent = '🎤';
+        });
+
+        micBtn.addEventListener('click', function () {
+            window.speechSynthesis && window.speechSynthesis.cancel();
+            if (listening) {
+                recognition.stop();
+            } else {
+                listening = true;
+                micBtn.classList.add('recording');
+                micBtn.textContent = '⏹';
+                recognition.start();
+            }
+        });
+    }
+
+    document.getElementById('startBtn').addEventListener('click', function () {
+        introCard.hidden = true;
+        chatArea.hidden = false;
+
+        // A speak() call made directly inside this click handler reliably
+        // unlocks the browser's audio-autoplay policy for the utterances
+        // that follow later on a timer.
+        speak(INTRO_TEXT);
+
+        var introTyping = showTyping();
+        setTimeout(function () {
+            introTyping.remove();
+            addMessage('ai', escapeHtml(INTRO_TEXT));
+            setTimeout(function () { askQuestion(0); }, 900);
+        }, 800);
+    });
+})();
+</script>
+{% endblock %}

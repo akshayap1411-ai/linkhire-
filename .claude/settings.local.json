@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:www.ssc.gov.in)",
+      "WebFetch(domain:www.rrbapply.gov.in)",
+      "WebFetch(domain:upsc.gov.in)",
+      "WebFetch(domain:www.ibps.in)",
+      "WebFetch(domain:www.tnpsc.gov.in)",
+      "WebFetch(domain:ssc.gov.in)",
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)"
+    ]
+  }
+}
